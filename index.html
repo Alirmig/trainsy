@@ -1,0 +1,1480 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>产业工人培训评分系统</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background-color: #fff;
+            border-radius: 12px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+        
+        header {
+            background: linear-gradient(135deg, #2c3e50, #4a6491);
+            color: white;
+            padding: 25px 30px;
+            border-bottom: 5px solid #3498db;
+        }
+        
+        header h1 {
+            font-size: 28px;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+        }
+        
+        header h1::before {
+            content: "★";
+            margin-right: 12px;
+            color: #f1c40f;
+            font-size: 32px;
+        }
+        
+        header p {
+            opacity: 0.9;
+            font-size: 16px;
+        }
+        
+        .main-content {
+            display: flex;
+            flex-wrap: wrap;
+            padding: 20px;
+        }
+        
+        .input-section {
+            flex: 1;
+            min-width: 300px;
+            padding: 20px;
+            border-right: 1px solid #eaeaea;
+        }
+        
+        .results-section {
+            flex: 1.2;
+            min-width: 400px;
+            padding: 20px;
+        }
+        
+        .section-title {
+            font-size: 20px;
+            color: #2c3e50;
+            padding-bottom: 12px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #3498db;
+            display: flex;
+            align-items: center;
+        }
+        
+        .section-title::before {
+            content: "";
+            display: inline-block;
+            width: 8px;
+            height: 22px;
+            background-color: #3498db;
+            margin-right: 10px;
+            border-radius: 4px;
+        }
+        
+        .worker-info {
+            background-color: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            border-left: 5px solid #3498db;
+        }
+        
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+        
+        .info-item label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: #2c3e50;
+        }
+        
+        .info-item input, .info-item select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 15px;
+            transition: border-color 0.3s;
+        }
+        
+        .info-item input:focus, .info-item select:focus {
+            border-color: #3498db;
+            outline: none;
+            box-shadow: 0 0 0 2px rgba(52, 152, 219, 0.2);
+        }
+        
+        .photo-section {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #f0f8ff;
+            border-radius: 8px;
+            border: 2px dashed #3498db;
+            text-align: center;
+        }
+        
+        .photo-preview {
+            margin-top: 15px;
+            text-align: center;
+        }
+        
+        .photo-preview img {
+            max-width: 180px;
+            max-height: 220px;
+            border-radius: 8px;
+            border: 2px solid #3498db;
+            object-fit: cover;
+            margin-bottom: 10px;
+        }
+        
+        .photo-placeholder {
+            width: 180px;
+            height: 220px;
+            background-color: #e9ecef;
+            border-radius: 8px;
+            border: 2px dashed #aaa;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #666;
+            margin: 0 auto 10px;
+        }
+        
+        .photo-actions {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        
+        .photo-upload-btn, .photo-delete-btn {
+            display: inline-block;
+            padding: 8px 15px;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .photo-upload-btn {
+            background: linear-gradient(to right, #3498db, #2980b9);
+        }
+        
+        .photo-upload-btn:hover {
+            background: linear-gradient(to right, #2980b9, #1f639b);
+        }
+        
+        .photo-delete-btn {
+            background: linear-gradient(to right, #e74c3c, #c0392b);
+            display: none;
+        }
+        
+        .photo-delete-btn:hover {
+            background: linear-gradient(to right, #c0392b, #a93226);
+        }
+        
+        .upload-section {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #f0f8ff;
+            border-radius: 8px;
+            border: 2px dashed #3498db;
+        }
+        
+        .upload-btn {
+            display: inline-block;
+            padding: 10px 20px;
+            background: linear-gradient(to right, #3498db, #2980b9);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 10px;
+        }
+        
+        .upload-btn:hover {
+            background: linear-gradient(to right, #2980b9, #1f639b);
+        }
+        
+        .file-info {
+            margin-top: 10px;
+            font-size: 14px;
+            color: #666;
+        }
+        
+        .courses-container {
+            max-height: 500px;
+            overflow-y: auto;
+            padding-right: 10px;
+        }
+        
+        .course-module {
+            margin-bottom: 25px;
+            background-color: #f9f9f9;
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid #eaeaea;
+        }
+        
+        .module-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px dashed #ddd;
+        }
+        
+        .module-name {
+            font-weight: 700;
+            color: #2c3e50;
+            font-size: 18px;
+        }
+        
+        .course-row {
+            display: grid;
+            grid-template-columns: 2fr 3fr 1fr;
+            gap: 15px;
+            padding: 12px 10px;
+            border-bottom: 1px solid #eee;
+            align-items: center;
+        }
+        
+        .course-row:nth-child(even) {
+            background-color: #f5f7fa;
+        }
+        
+        .course-row:last-child {
+            border-bottom: none;
+        }
+        
+        .course-code {
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        
+        .course-name {
+            color: #555;
+        }
+        
+        .course-score input {
+            width: 80px;
+            padding: 8px 10px;
+            text-align: center;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 15px;
+        }
+        
+        .calculate-btn {
+            display: block;
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(to right, #3498db, #2980b9);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 25px;
+            box-shadow: 0 4px 6px rgba(52, 152, 219, 0.3);
+        }
+        
+        .calculate-btn:hover {
+            background: linear-gradient(to right, #2980b9, #1f639b);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 8px rgba(52, 152, 219, 0.4);
+        }
+        
+        .calculate-btn:active {
+            transform: translateY(0);
+        }
+        
+        .results-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+        }
+        
+        .result-card {
+            background-color: #fff;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            border-top: 5px solid #3498db;
+            transition: transform 0.3s;
+        }
+        
+        .result-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .result-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: #2c3e50;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        
+        .module-score {
+            font-size: 32px;
+            font-weight: 700;
+            color: #3498db;
+            text-align: center;
+            margin: 15px 0;
+        }
+        
+        .star-rating {
+            display: flex;
+            justify-content: center;
+            margin: 20px 0;
+        }
+        
+        .star {
+            font-size: 36px;
+            color: #ddd;
+            margin: 0 5px;
+            transition: color 0.3s;
+        }
+        
+        .star.active {
+            color: #f1c40f;
+        }
+        
+        .rating-level {
+            text-align: center;
+            font-size: 20px;
+            font-weight: 700;
+            color: #2c3e50;
+            margin-top: 10px;
+        }
+        
+        .result-details {
+            margin-top: 20px;
+            padding-top: 15px;
+            border-top: 1px solid #eee;
+        }
+        
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px dashed #eee;
+        }
+        
+        .detail-row:last-child {
+            border-bottom: none;
+        }
+        
+        .detail-label {
+            color: #666;
+        }
+        
+        .detail-value {
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        
+        .overall-result {
+            grid-column: 1 / -1;
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            border-top: 5px solid #f1c40f;
+            text-align: center;
+        }
+        
+        .overall-title {
+            font-size: 24px;
+            color: #2c3e50;
+            margin-bottom: 15px;
+        }
+        
+        .overall-stars {
+            display: flex;
+            justify-content: center;
+            margin: 20px 0;
+        }
+        
+        .overall-star {
+            font-size: 48px;
+            color: #ddd;
+            margin: 0 8px;
+        }
+        
+        .overall-star.active {
+            color: #f1c40f;
+        }
+        
+        .overall-score {
+            font-size: 42px;
+            font-weight: 800;
+            color: #2c3e50;
+            margin: 15px 0;
+        }
+        
+        .overall-level {
+            font-size: 28px;
+            font-weight: 700;
+            color: #e74c3c;
+            margin: 10px 0 20px;
+        }
+        
+        .formula-note {
+            font-size: 14px;
+            color: #7f8c8d;
+            margin-top: 25px;
+            padding: 15px;
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            border-left: 4px solid #3498db;
+        }
+        
+        .worker-summary {
+            margin-top: 30px;
+            padding: 20px;
+            background-color: #f8f9fa;
+            border-radius: 10px;
+            border-left: 5px solid #3498db;
+        }
+        
+        @media (max-width: 768px) {
+            .main-content {
+                flex-direction: column;
+            }
+            
+            .input-section {
+                border-right: none;
+                border-bottom: 1px solid #eaeaea;
+            }
+            
+            .course-row {
+                grid-template-columns: 1fr 2fr 1fr;
+            }
+            
+            .results-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .photo-actions {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>产业工人培训评分系统</h1>
+            <p>基于课程模块分、技能等级评定和整体等级评定三个维度进行综合评分</p>
+        </header>
+        
+        <div class="main-content">
+            <div class="input-section">
+                <div class="section-title">工人信息与成绩录入</div>
+                
+                <div class="worker-info">
+                    <div class="info-grid">
+                        <div class="info-item">
+                            <label for="worker-name">姓名</label>
+                            <input type="text" id="worker-name" placeholder="请输入姓名" value="张三">
+                        </div>
+                        
+                        <div class="info-item">
+                            <label for="worker-id">工号</label>
+                            <input type="text" id="worker-id" placeholder="请输入工号" value="2023001">
+                        </div>
+                        
+                        <div class="info-item">
+                            <label for="worker-type">主要工种</label>
+                            <select id="worker-type">
+                                <option value="B1">钢筋工</option>
+                                <option value="B2">模板工</option>
+                                <option value="B3">混凝土工</option>
+                                <option value="B4">砌筑工</option>
+                                <option value="B5">装饰装修工</option>
+                                <option value="B6">测量放线工</option>
+                            </select>
+                        </div>
+                        
+                        <div class="info-item">
+                            <label for="training-date">培训日期</label>
+                            <input type="text" id="training-date" placeholder="请输入日期" value="2023-10-15">
+                        </div>
+                    </div>
+                    
+                    <!-- 照片上传功能 -->
+                    <div class="photo-section">
+                        <label><strong>工人照片</strong></label>
+                        <p style="font-size: 14px; color: #666; margin-top: 5px;">
+                            上传工人照片，支持JPG、PNG格式，最大2MB
+                        </p>
+                        <div class="photo-preview">
+                            <div class="photo-placeholder" id="photo-placeholder">
+                                暂无照片
+                            </div>
+                            <img id="photo-preview" style="display: none;">
+                        </div>
+                        <div class="photo-actions">
+                            <input type="file" id="photo-upload" accept="image/*" style="display: none;">
+                            <button class="photo-upload-btn" id="upload-photo-btn">选择照片</button>
+                            <button class="photo-delete-btn" id="delete-photo-btn">删除照片</button>
+                        </div>
+                    </div>
+                    
+                    <!-- 数据上传功能 -->
+                    <div class="upload-section">
+                        <label><strong>数据上传</strong></label>
+                        <p style="font-size: 14px; color: #666; margin-top: 5px;">
+                            上传JSON格式的工人成绩数据，系统将自动填充所有课程成绩
+                        </p>
+                        <input type="file" id="data-upload" accept=".json" style="display: none;">
+                        <button class="upload-btn" id="upload-data-btn">选择数据文件</button>
+                        <div class="file-info" id="file-info">未选择文件</div>
+                    </div>
+                </div>
+                
+                <div class="section-title">课程成绩录入 (0-100分)</div>
+                
+                <div class="courses-container">
+                    <!-- A类课程 -->
+                    <div class="course-module">
+                        <div class="module-header">
+                            <div class="module-name">A类：基础通识课程</div>
+                        </div>
+                        
+                        <div class="module-subsection">
+                            <div class="module-subheader">A1：安全教育培训系列</div>
+                            <div class="course-row">
+                                <div class="course-code">A101</div>
+                                <div class="course-name">新入场安全教育</div>
+                                <div class="course-score">
+                                    <input type="number" min="0" max="100" class="score-input" data-course="A101" value="85">
+                                </div>
+                            </div>
+                            <div class="course-row">
+                                <div class="course-code">A102</div>
+                                <div class="course-name">个人安全防护</div>
+                                <div class="course-score">
+                                    <input type="number" min="0" max="100" class="score-input" data-course="A102" value="90">
+                                </div>
+                            </div>
+                            <div class="course-row">
+                                <div class="course-code">A103</div>
+                                <div class="course-name">施工现场危险源识别</div>
+                                <div class="course-score">
+                                    <input type="number" min="0" max="100" class="score-input" data-course="A103" value="88">
+                                </div>
+                            </div>
+                            <div class="course-row">
+                                <div class="course-code">A104</div>
+                                <div class="course-name">应急处理与急救</div>
+                                <div class="course-score">
+                                    <input type="number" min="0" max="100" class="score-input" data-course="A104" value="92">
+                                </div>
+                            </div>
+                            <div class="course-row">
+                                <div class="course-code">A105</div>
+                                <div class="course-name">安全文明施工</div>
+                                <div class="course-score">
+                                    <input type="number" min="0" max="100" class="score-input" data-course="A105" value="86">
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="module-subsection">
+                            <div class="module-subheader">A2：法律法规与职业道德</div>
+                            <div class="course-row">
+                                <div class="course-code">A201</div>
+                                <div class="course-name">建筑法律法规基础</div>
+                                <div class="course-score">
+                                    <input type="number" min="0" max="100" class="score-input" data-course="A201" value="85">
+                                </div>
+                            </div>
+                            <div class="course-row">
+                                <div class="course-code">A202</div>
+                                <div class="course-name">劳动合同与权益保护</div>
+                                <div class="course-score">
+                                    <input type="number" min="0" max="100" class="score-input" data-course="A202" value="80">
+                                </div>
+                            </div>
+                            <div class="course-row">
+                                <div class="course-code">A203</div>
+                                <div class="course-name">建筑工人职业道德</div>
+                                <div class="course-score">
+                                    <input type="number" min="0" max="100" class="score-input" data-course="A203" value="88">
+                                </div>
+                            </div>
+                            <div class="course-row">
+                                <div class="course-code">A204</div>
+                                <div class="course-name">行业规范与标准</div>
+                                <div class="course-score">
+                                    <input type="number" min="0" max="100" class="score-input" data-course="A204" value="82">
+                                </div>
+                            </div>
+                            <div class="course-row">
+                                <div class="course-code">A205</div>
+                                <div class="course-name">环境保护意识培养</div>
+                                <div class="course-score">
+                                    <input type="number" min="0" max="100" class="score-input" data-course="A205" value="90">
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="module-subsection">
+                            <div class="module-subheader">A3：基础技能通识</div>
+                            <div class="course-row">
+                                <div class="course-code">A301</div>
+                                <div class="course-name">建筑识图基础</div>
+                                <div class="course-score">
+                                    <input type="number" min="0" max="100" class="score-input" data-course="A301" value="78">
+                                </div>
+                            </div>
+                            <div class="course-row">
+                                <div class="course-code">A302</div>
+                                <div class="course-name">常用工具使用与维护</div>
+                                <div class="course-score">
+                                    <input type="number" min="0" max="100" class="score-input" data-course="A302" value="85">
+                                </div>
+                            </div>
+                            <div class="course-row">
+                                <div class="course-code">A303</div>
+                                <div class="course-name">测量放线入门</div>
+                                <div class="course-score">
+                                    <input type="number" min="0" max="100" class="score-input" data-course="A303" value="88">
+                                </div>
+                            </div>
+                            <div class="course-row">
+                                <div class="course-code">A304</div>
+                                <div class="course-name">材料识别与使用</div>
+                                <div class="course-score">
+                                    <input type="number" min="0" max="100" class="score-input" data-course="A304" value="80">
+                                </div>
+                            </div>
+                            <div class="course-row">
+                                <div class="course-code">A305</div>
+                                <div class="course-name">质量标准意识</div>
+                                <div class="course-score">
+                                    <input type="number" min="0" max="100" class="score-input" data-course="A305" value="82">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- B类课程（只显示主要工种） -->
+                    <div class="course-module">
+                        <div class="module-header">
+                            <div class="module-name">B类：专业技能课程 - <span id="current-skill">钢筋工</span></div>
+                        </div>
+                        <div id="b-courses-container">
+                            <!-- B1 钢筋工课程会动态加载 -->
+                        </div>
+                    </div>
+                    
+                    <!-- C类课程 -->
+                    <div class="course-module">
+                        <div class="module-header">
+                            <div class="module-name">C类：高新技能课程</div>
+                        </div>
+                        
+                        <div class="module-subsection">
+                            <div class="module-subheader">C1：装配式建筑系列</div>
+                            <div class="course-row">
+                                <div class="course-code">C101</div>
+                                <div class="course-name">装配式建筑概论</div>
+                                <div class="course-score">
+                                    <input type="number" min="0" max="100" class="score-input" data-course="C101" value="85">
+                                </div>
+                            </div>
+                            <div class="course-row">
+                                <div class="course-code">C102</div>
+                                <div class="course-name">PC构件制作与运输</div>
+                                <div class="course-score">
+                                    <input type="number" min="0" max="100" class="score-input" data-course="C102" value="80">
+                                </div>
+                            </div>
+                            <div class="course-row">
+                                <div class="course-code">C103</div>
+                                <div class="course-name">PC构件安装技术</div>
+                                <div class="course-score">
+                                    <input type="number" min="0" max="100" class="score-input" data-course="C103" value="82">
+                                </div>
+                            </div>
+                            <div class="course-row">
+                                <div class="course-code">C104</div>
+                                <div class="course-name">灌浆套筒连接</div>
+                                <div class="course-score">
+                                    <input type="number" min="0" max="100" class="score-input" data-course="C104" value="78">
+                                </div>
+                            </div>
+                            <div class="course-row">
+                                <div class="course-code">C105</div>
+                                <div class="course-name">装配式防水技术</div>
+                                <div class="course-score">
+                                    <input type="number" min="0" max="100" class="score-input" data-course="C105" value="85">
+                                </div>
+                            </div>
+                            <div class="course-row">
+                                <div class="course-code">C106</div>
+                                <div class="course-name">装配式质量控制</div>
+                                <div class="course-score">
+                                    <input type="number" min="0" max="100" class="score-input" data-course="C106" value="80">
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="module-subsection">
+                            <div class="module-subheader">C2：BIM技术应用系列</div>
+                            <div class="course-row">
+                                <div class="course-code">C201</div>
+                                <div class="course-name">BIM基础概念</div>
+                                <div class="course-score">
+                                    <input type="number" min="0" max="100" class="score-input" data-course="C201" value="88">
+                                </div>
+                            </div>
+                            <div class="course-row">
+                                <div class="course-code">C202</div>
+                                <div class="course-name">BIM模型查看</div>
+                                <div class="course-score">
+                                    <input type="number" min="0" max="100" class="score-input" data-course="C202" value="85">
+                                </div>
+                            </div>
+                            <div class="course-row">
+                                <div class="course-code">C203</div>
+                                <div class="course-name">BIM施工应用</div>
+                                <div class="course-score">
+                                    <input type="number" min="0" max="100" class="score-input" data-course="C203" value="90">
+                                </div>
+                            </div>
+                            <div class="course-row">
+                                <div class="course-code">C204</div>
+                                <div class="course-name">BIM协同管理</div>
+                                <div class="course-score">
+                                    <input type="number" min="0" max="100" class="score-input" data-course="C204" value="82">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <button class="calculate-btn" id="calculate-btn">计算评分结果</button>
+                
+                <div class="formula-note">
+                    <p><strong>计算公式说明：</strong></p>
+                    <p>1. <strong>课程模块分</strong> = (该模块下所有课程分数之和) / 该模块下课程数量</p>
+                    <p>2. <strong>单个技能等级评定</strong>：1星(完成第1门课程且≥60分)；2星(完成前3门课程且平均分≥70分)；3星(完成前5门课程且平均分≥75分)；4星(完成全部6门课程且平均分≥80分)；5星(完成全部6门课程且平均分≥90分)</p>
+                    <p>3. <strong>整体等级评定</strong>：综合评分 = (A类平均分×30% + B类星级分×50% + C类平均分×20%)，然后根据综合评分确定星级(≥90:5星，80-89:4星，70-79:3星，60-69:2星，＜60:1星)</p>
+                </div>
+            </div>
+            
+            <div class="results-section">
+                <div class="section-title">评分结果</div>
+                
+                <div class="results-container">
+                    <!-- 第一维度：课程模块分 -->
+                    <div class="result-card">
+                        <div class="result-title">
+                            <span>课程模块分</span>
+                            <span>(第一维度)</span>
+                        </div>
+                        <div class="module-score" id="module-score-a">0</div>
+                        <div class="result-details">
+                            <div class="detail-row">
+                                <span class="detail-label">A类平均分</span>
+                                <span class="detail-value" id="a-average">0</span>
+                            </div>
+                            <div class="detail-row">
+                                <span class="detail-label">B类平均分</span>
+                                <span class="detail-value" id="b-average">0</span>
+                            </div>
+                            <div class="detail-row">
+                                <span class="detail-label">C类平均分</span>
+                                <span class="detail-value" id="c-average">0</span>
+                            </div>
+                            <div class="detail-row">
+                                <span class="detail-label">A1模块分</span>
+                                <span class="detail-value" id="a1-score">0</span>
+                            </div>
+                            <div class="detail-row">
+                                <span class="detail-label">A2模块分</span>
+                                <span class="detail-value" id="a2-score">0</span>
+                            </div>
+                            <div class="detail-row">
+                                <span class="detail-label">A3模块分</span>
+                                <span class="detail-value" id="a3-score">0</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 第二维度：单个技能等级评定 -->
+                    <div class="result-card">
+                        <div class="result-title">
+                            <span>技能等级评定</span>
+                            <span>(第二维度)</span>
+                        </div>
+                        <div class="star-rating" id="skill-star-rating">
+                            <div class="star">★</div>
+                            <div class="star">★</div>
+                            <div class="star">★</div>
+                            <div class="star">★</div>
+                            <div class="star">★</div>
+                        </div>
+                        <div class="rating-level" id="skill-level">未评定</div>
+                        <div class="result-details">
+                            <div class="detail-row">
+                                <span class="detail-label">工种</span>
+                                <span class="detail-value" id="skill-type">钢筋工</span>
+                            </div>
+                            <div class="detail-row">
+                                <span class="detail-label">完成课程数</span>
+                                <span class="detail-value" id="skill-completed">0/6</span>
+                            </div>
+                            <div class="detail-row">
+                                <span class="detail-label">平均分</span>
+                                <span class="detail-value" id="skill-average">0</span>
+                            </div>
+                            <div class="detail-row">
+                                <span class="detail-label">星级分数</span>
+                                <span class="detail-value" id="skill-star-score">0</span>
+                            </div>
+                            <div class="detail-row">
+                                <span class="detail-label">评定标准</span>
+                                <span class="detail-value" id="skill-criteria">未满足</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 第三维度：整体等级评定 -->
+                    <div class="result-card overall-result">
+                        <div class="overall-title">整体等级评定 (第三维度)</div>
+                        <div class="overall-stars" id="overall-star-rating">
+                            <div class="overall-star">★</div>
+                            <div class="overall-star">★</div>
+                            <div class="overall-star">★</div>
+                            <div class="overall-star">★</div>
+                            <div class="overall-star">★</div>
+                        </div>
+                        <div class="overall-score" id="overall-score">0</div>
+                        <div class="overall-level" id="overall-level">未评定</div>
+                        <div class="result-details">
+                            <div class="detail-row">
+                                <span class="detail-label">综合评分公式</span>
+                                <span class="detail-value">A×30% + B×50% + C×20%</span>
+                            </div>
+                            <div class="detail-row">
+                                <span class="detail-label">A类贡献</span>
+                                <span class="detail-value" id="a-contribution">0</span>
+                            </div>
+                            <div class="detail-row">
+                                <span class="detail-label">B类贡献</span>
+                                <span class="detail-value" id="b-contribution">0</span>
+                            </div>
+                            <div class="detail-row">
+                                <span class="detail-label">C类贡献</span>
+                                <span class="detail-value" id="c-contribution">0</span>
+                            </div>
+                            <div class="detail-row">
+                                <span class="detail-label">评定结果</span>
+                                <span class="detail-value" id="overall-result-desc">等待计算</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="worker-summary">
+                    <div class="section-title">工人信息汇总</div>
+                    <div class="info-grid" style="margin-top: 15px;">
+                        <div class="info-item">
+                            <label>姓名</label>
+                            <div class="detail-value" id="summary-name">张三</div>
+                        </div>
+                        <div class="info-item">
+                            <label>工号</label>
+                            <div class="detail-value" id="summary-id">2023001</div>
+                        </div>
+                        <div class="info-item">
+                            <label>主要工种</label>
+                            <div class="detail-value" id="summary-type">钢筋工</div>
+                        </div>
+                        <div class="info-item">
+                            <label>培训日期</label>
+                            <div class="detail-value" id="summary-date">2023-10-15</div>
+                        </div>
+                        <div class="info-item">
+                            <label>最终等级</label>
+                            <div class="detail-value" id="summary-level" style="color: #e74c3c; font-weight: 700;">未评定</div>
+                        </div>
+                        <div class="info-item">
+                            <label>评定日期</label>
+                            <div class="detail-value" id="summary-eval-date">-</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="formula-note" style="margin-top: 25px;">
+                    <p><strong>系统说明：</strong></p>
+                    <p>1. 本系统根据《培训课程体系2.docx》和《评分系统操作流程1.docx》设计，包含三个评分维度。</p>
+                    <p>2. 修改课程成绩或工种后，请点击"计算评分结果"按钮更新评分。</p>
+                    <p>3. 单个技能等级评定根据所选工种对应的B类课程成绩计算。</p>
+                    <p>4. 整体等级评定综合考虑A、B、C三类课程表现，权重分别为30%、50%、20%。</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // B类课程数据
+        const bCourses = {
+            B1: [
+                { code: "B101", name: "钢筋工程基础", hours: 20 },
+                { code: "B102", name: "平法识图与构造", hours: 24 },
+                { code: "B103", name: "钢筋下料计算", hours: 16 },
+                { code: "B104", name: "复杂节点钢筋施工", hours: 20 },
+                { code: "B105", name: "钢筋工程质量控制", hours: 12 },
+                { code: "B106", name: "钢筋工程数字化管理", hours: 16 }
+            ],
+            B2: [
+                { code: "B201", name: "模板工程基础", hours: 16 },
+                { code: "B202", name: "模板安装与拆除", hours: 20 },
+                { code: "B203", name: "模板支撑体系", hours: 18 },
+                { code: "B204", name: "复杂模板工程", hours: 24 },
+                { code: "B205", name: "模板工程质量控制", hours: 12 },
+                { code: "B206", name: "模板工程技术创新", hours: 16 }
+            ],
+            B3: [
+                { code: "B301", name: "混凝土基础知识", hours: 12 },
+                { code: "B302", name: "混凝土浇筑工艺", hours: 16 },
+                { code: "B303", name: "混凝土养护技术", hours: 8 },
+                { code: "B304", name: "特殊混凝土施工", hours: 20 },
+                { code: "B305", name: "混凝土缺陷处理", hours: 12 },
+                { code: "B306", name: "混凝土质量控制", hours: 16 }
+            ],
+            B4: [
+                { code: "B401", name: "砌筑工程基础", hours: 16 },
+                { code: "B402", name: "墙体砌筑工艺", hours: 20 },
+                { code: "B403", name: "砌筑质量标准", hours: 12 },
+                { code: "B404", name: "复杂砌体施工", hours: 18 },
+                { code: "B405", name: "装饰砌体技术", hours: 16 },
+                { code: "B406", name: "砌筑工程现代化", hours: 14 }
+            ],
+            B5: [
+                { code: "B501", name: "装饰装修基础", hours: 20 },
+                { code: "B502", name: "抹灰工程技术", hours: 18 },
+                { code: "B503", name: "镶贴工程技术", hours: 20 },
+                { code: "B504", name: "涂料涂饰技术", hours: 16 },
+                { code: "B505", name: "吊顶与隔墙技术", hours: 20 },
+                { code: "B506", name: "精装修细部处理", hours: 18 }
+            ],
+            B6: [
+                { code: "B601", name: "测量基础知识", hours: 16 },
+                { code: "B602", name: "施工测量技术", hours: 20 },
+                { code: "B603", name: "变形监测技术", hours: 18 },
+                { code: "B604", name: "复杂工程测量", hours: 24 },
+                { code: "B605", name: "测量数据处理", hours: 16 },
+                { code: "B606", name: "数字化测量技术", hours: 20 }
+            ]
+        };
+
+        // 工种名称映射
+        const skillNames = {
+            B1: "钢筋工",
+            B2: "模板工",
+            B3: "混凝土工",
+            B4: "砌筑工",
+            B5: "装饰装修工",
+            B6: "测量放线工"
+        };
+
+        // 初始化页面
+        document.addEventListener('DOMContentLoaded', function() {
+            // 初始化B类课程
+            loadBCourses('B1');
+            
+            // 工种选择事件
+            document.getElementById('worker-type').addEventListener('change', function() {
+                loadBCourses(this.value);
+                updateWorkerInfo();
+            });
+            
+            // 计算按钮事件
+            document.getElementById('calculate-btn').addEventListener('click', calculateScores);
+            
+            // 数据上传按钮事件
+            document.getElementById('upload-data-btn').addEventListener('click', function() {
+                document.getElementById('data-upload').click();
+            });
+            
+            // 数据文件选择事件
+            document.getElementById('data-upload').addEventListener('change', handleDataUpload);
+            
+            // 照片上传按钮事件
+            document.getElementById('upload-photo-btn').addEventListener('click', function() {
+                document.getElementById('photo-upload').click();
+            });
+            
+            // 照片文件选择事件
+            document.getElementById('photo-upload').addEventListener('change', handlePhotoUpload);
+            
+            // 删除照片按钮事件
+            document.getElementById('delete-photo-btn').addEventListener('click', deletePhoto);
+            
+            // 初始计算一次
+            calculateScores();
+            
+            // 检查是否有保存的照片
+            checkSavedPhoto();
+        });
+
+        // 加载B类课程
+        function loadBCourses(skillType) {
+            const container = document.getElementById('b-courses-container');
+            const courses = bCourses[skillType];
+            const skillName = skillNames[skillType];
+            
+            // 更新当前工种显示
+            document.getElementById('current-skill').textContent = skillName;
+            
+            // 生成课程HTML
+            let html = `<div class="module-subheader">${skillName}技能课程</div>`;
+            
+            courses.forEach(course => {
+                // 检查是否有保存的成绩
+                let savedScore = localStorage.getItem(`score_${course.code}`);
+                if (!savedScore) savedScore = course.code === "B101" ? "85" :
+                                            course.code === "B102" ? "80" :
+                                            course.code === "B103" ? "78" :
+                                            course.code === "B104" ? "82" :
+                                            course.code === "B105" ? "85" :
+                                            course.code === "B106" ? "88" : "0";
+                
+                html += `
+                <div class="course-row">
+                    <div class="course-code">${course.code}</div>
+                    <div class="course-name">${course.name}</div>
+                    <div class="course-score">
+                        <input type="number" min="0" max="100" class="score-input" data-course="${course.code}" value="${savedScore}">
+                    </div>
+                </div>
+                `;
+            });
+            
+            container.innerHTML = html;
+            
+            // 为新的输入框添加事件监听
+            document.querySelectorAll('.score-input').forEach(input => {
+                input.addEventListener('input', function() {
+                    // 保存到本地存储
+                    localStorage.setItem(`score_${this.dataset.course}`, this.value);
+                });
+            });
+        }
+
+        // 处理数据上传
+        function handleDataUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            
+            // 显示文件信息
+            document.getElementById('file-info').textContent = `已选择: ${file.name} (${(file.size/1024).toFixed(1)}KB)`;
+            
+            // 读取文件
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const data = JSON.parse(e.target.result);
+                    populateData(data);
+                    
+                    // 计算评分
+                    calculateScores();
+                    
+                    alert('数据上传并填充成功！');
+                } catch (error) {
+                    alert('文件格式错误，请上传正确的JSON格式数据文件');
+                    console.error('JSON解析错误:', error);
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        // 填充数据到表单
+        function populateData(data) {
+            // 填充工人基本信息
+            if (data.name) document.getElementById('worker-name').value = data.name;
+            if (data.id) document.getElementById('worker-id').value = data.id;
+            if (data.type) document.getElementById('worker-type').value = data.type;
+            if (data.date) document.getElementById('training-date').value = data.date;
+            
+            // 加载对应的B类课程
+            if (data.type) {
+                loadBCourses(data.type);
+            }
+            
+            // 填充课程成绩
+            if (data.scores && typeof data.scores === 'object') {
+                for (const courseCode in data.scores) {
+                    const input = document.querySelector(`.score-input[data-course="${courseCode}"]`);
+                    if (input) {
+                        input.value = data.scores[courseCode];
+                        // 保存到本地存储
+                        localStorage.setItem(`score_${courseCode}`, data.scores[courseCode]);
+                    }
+                }
+            }
+            
+            // 更新工人信息
+            updateWorkerInfo();
+        }
+
+        // 处理照片上传
+        function handlePhotoUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            
+            // 检查文件类型
+            if (!file.type.match('image.*')) {
+                alert('请选择图片文件（JPG、PNG格式）');
+                return;
+            }
+            
+            // 检查文件大小（2MB限制）
+            if (file.size > 2 * 1024 * 1024) {
+                alert('图片大小不能超过2MB');
+                return;
+            }
+            
+            // 读取并显示图片
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                showPhotoPreview(e.target.result);
+                
+                // 保存到本地存储（使用base64）
+                localStorage.setItem('worker_photo', e.target.result);
+                
+                // 显示删除按钮
+                document.getElementById('delete-photo-btn').style.display = 'inline-block';
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // 显示照片预览
+        function showPhotoPreview(photoData) {
+            const photoPreview = document.getElementById('photo-preview');
+            const photoPlaceholder = document.getElementById('photo-placeholder');
+            
+            photoPreview.src = photoData;
+            photoPreview.style.display = 'block';
+            photoPlaceholder.style.display = 'none';
+        }
+
+        // 删除照片
+        function deletePhoto() {
+            if (confirm('确定要删除照片吗？')) {
+                // 移除本地存储的照片
+                localStorage.removeItem('worker_photo');
+                
+                // 隐藏照片预览
+                const photoPreview = document.getElementById('photo-preview');
+                const photoPlaceholder = document.getElementById('photo-placeholder');
+                
+                photoPreview.style.display = 'none';
+                photoPlaceholder.style.display = 'flex';
+                
+                // 隐藏删除按钮
+                document.getElementById('delete-photo-btn').style.display = 'none';
+            }
+        }
+
+        // 检查是否有保存的照片
+        function checkSavedPhoto() {
+            const savedPhoto = localStorage.getItem('worker_photo');
+            if (savedPhoto) {
+                showPhotoPreview(savedPhoto);
+                
+                // 显示删除按钮
+                document.getElementById('delete-photo-btn').style.display = 'inline-block';
+            }
+        }
+
+        // 更新工人信息
+        function updateWorkerInfo() {
+            const workerType = document.getElementById('worker-type').value;
+            const skillName = skillNames[workerType];
+            
+            document.getElementById('skill-type').textContent = skillName;
+            document.getElementById('summary-type').textContent = skillName;
+        }
+
+        // 计算所有评分
+        function calculateScores() {
+            // 更新工人信息汇总
+            updateSummaryInfo();
+            
+            // 计算A类课程
+            const a1Scores = getModuleScores(['A101', 'A102', 'A103', 'A104', 'A105']);
+            const a2Scores = getModuleScores(['A201', 'A202', 'A203', 'A204', 'A205']);
+            const a3Scores = getModuleScores(['A301', 'A302', 'A303', 'A304', 'A305']);
+            
+            const a1Avg = calculateAverage(a1Scores);
+            const a2Avg = calculateAverage(a2Scores);
+            const a3Avg = calculateAverage(a3Scores);
+            const aClassAvg = (a1Avg + a2Avg + a3Avg) / 3;
+            
+            // 计算B类课程（当前所选工种）
+            const skillType = document.getElementById('worker-type').value;
+            const bCourseCodes = bCourses[skillType].map(course => course.code);
+            const bScores = getModuleScores(bCourseCodes);
+            const bClassAvg = calculateAverage(bScores);
+            
+            // 计算C类课程
+            const c1Scores = getModuleScores(['C101', 'C102', 'C103', 'C104', 'C105', 'C106']);
+            const c2Scores = getModuleScores(['C201', 'C202', 'C203', 'C204']);
+            
+            const c1Avg = calculateAverage(c1Scores);
+            const c2Avg = calculateAverage(c2Scores);
+            const cClassAvg = (c1Avg + c2Avg) / 2;
+            
+            // 计算第一维度：课程模块分
+            document.getElementById('a1-score').textContent = a1Avg.toFixed(1);
+            document.getElementById('a2-score').textContent = a2Avg.toFixed(1);
+            document.getElementById('a3-score').textContent = a3Avg.toFixed(1);
+            document.getElementById('a-average').textContent = aClassAvg.toFixed(1);
+            document.getElementById('b-average').textContent = bClassAvg.toFixed(1);
+            document.getElementById('c-average').textContent = cClassAvg.toFixed(1);
+            
+            // 计算模块总分（A、B、C平均）
+            const moduleTotal = (aClassAvg + bClassAvg + cClassAvg) / 3;
+            document.getElementById('module-score-a').textContent = moduleTotal.toFixed(1);
+            
+            // 计算第二维度：单个技能等级评定
+            const skillResult = calculateSkillRating(bScores, bCourseCodes.length);
+            displaySkillRating(skillResult);
+            
+            // 计算第三维度：整体等级评定
+            const overallResult = calculateOverallRating(aClassAvg, skillResult.starScore, cClassAvg);
+            displayOverallRating(overallResult);
+        }
+
+        // 获取模块分数
+        function getModuleScores(courseCodes) {
+            const scores = [];
+            courseCodes.forEach(code => {
+                const input = document.querySelector(`.score-input[data-course="${code}"]`);
+                if (input && input.value !== '') {
+                    const score = parseFloat(input.value);
+                    if (!isNaN(score)) {
+                        scores.push(score);
+                    }
+                }
+            });
+            return scores;
+        }
+
+        // 计算平均值
+        function calculateAverage(scores) {
+            if (scores.length === 0) return 0;
+            const sum = scores.reduce((total, score) => total + score, 0);
+            return sum / scores.length;
+        }
+
+        // 计算技能等级评定
+        function calculateSkillRating(scores, totalCourses) {
+            const completed = scores.length;
+            const avgScore = calculateAverage(scores);
+            
+            let starRating = 0;
+            let criteria = "";
+            let starScore = 0;
+            
+            // 根据操作流程1.docx中的标准评定
+            if (completed >= 1 && scores[0] >= 60) {
+                starRating = 1;
+                criteria = "完成第1门课程且成绩≥60分";
+                starScore = 60;
+            }
+            
+            if (completed >= 3 && avgScore >= 70) {
+                starRating = 2;
+                criteria = "完成前3门课程且平均分≥70分";
+                starScore = 70;
+            }
+            
+            if (completed >= 5 && avgScore >= 75) {
+                starRating = 3;
+                criteria = "完成前5门课程且平均分≥75分";
+                starScore = 80;
+            }
+            
+            if (completed >= 6 && avgScore >= 80) {
+                starRating = 4;
+                criteria = "完成全部6门课程且平均分≥80分";
+                starScore = 90;
+            }
+            
+            if (completed >= 6 && avgScore >= 90) {
+                starRating = 5;
+                criteria = "完成全部6门课程且平均分≥90分";
+                starScore = 100;
+            }
+            
+            // 如果未满足任何条件
+            if (starRating === 0) {
+                criteria = "未满足任何评级条件";
+            }
+            
+            return {
+                starRating,
+                completed,
+                totalCourses,
+                avgScore,
+                criteria,
+                starScore
+            };
+        }
+
+        // 显示技能等级评定
+        function displaySkillRating(result) {
+            // 显示星级
+            const stars = document.querySelectorAll('#skill-star-rating .star');
+            stars.forEach((star, index) => {
+                if (index < result.starRating) {
+                    star.classList.add('active');
+                } else {
+                    star.classList.remove('active');
+                }
+            });
+            
+            // 显示等级文本
+            const levelText = result.starRating === 0 ? "未评定" :
+                             result.starRating === 1 ? "初级技能" :
+                             result.starRating === 2 ? "基础技能" :
+                             result.starRating === 3 ? "熟练技能" :
+                             result.starRating === 4 ? "高级技能" : "技师级技能";
+            document.getElementById('skill-level').textContent = levelText;
+            
+            // 显示详细信息
+            document.getElementById('skill-completed').textContent = `${result.completed}/${result.totalCourses}`;
+            document.getElementById('skill-average').textContent = result.avgScore.toFixed(1);
+            document.getElementById('skill-criteria').textContent = result.criteria;
+            document.getElementById('skill-star-score').textContent = result.starScore;
+        }
+
+        // 计算整体等级评定
+        function calculateOverallRating(aScore, bStarScore, cScore) {
+            // 综合评分 = A类平均分×30% + B类星级分×50% + C类平均分×20%
+            const overallScore = (aScore * 0.3) + (bStarScore * 0.5) + (cScore * 0.2);
+            
+            // 确定星级
+            let starRating = 0;
+            let level = "";
+            
+            if (overallScore >= 90) {
+                starRating = 5;
+                level = "卓越工人";
+            } else if (overallScore >= 80) {
+                starRating = 4;
+                level = "优秀工人";
+            } else if (overallScore >= 70) {
+                starRating = 3;
+                level = "熟练工人";
+            } else if (overallScore >= 60) {
+                starRating = 2;
+                level = "合格工人";
+            } else if (overallScore > 0) {
+                starRating = 1;
+                level = "需提升工人";
+            } else {
+                level = "未评定";
+            }
+            
+            return {
+                overallScore,
+                starRating,
+                level,
+                aContribution: (aScore * 0.3),
+                bContribution: (bStarScore * 0.5),
+                cContribution: (cScore * 0.2)
+            };
+        }
+
+        // 显示整体等级评定
+        function displayOverallRating(result) {
+            // 显示星级
+            const stars = document.querySelectorAll('#overall-star-rating .overall-star');
+            stars.forEach((star, index) => {
+                if (index < result.starRating) {
+                    star.classList.add('active');
+                } else {
+                    star.classList.remove('active');
+                }
+            });
+            
+            // 显示分数和等级
+            document.getElementById('overall-score').textContent = result.overallScore.toFixed(1);
+            document.getElementById('overall-level').textContent = result.level;
+            
+            // 显示贡献度
+            document.getElementById('a-contribution').textContent = result.aContribution.toFixed(1);
+            document.getElementById('b-contribution').textContent = result.bContribution.toFixed(1);
+            document.getElementById('c-contribution').textContent = result.cContribution.toFixed(1);
+            
+            // 显示结果描述
+            document.getElementById('overall-result-desc').textContent = 
+                `综合评分${result.overallScore.toFixed(1)}，评定为${result.level}`;
+            
+            // 更新汇总信息中的最终等级
+            document.getElementById('summary-level').textContent = result.level;
+        }
+
+        // 更新工人信息汇总
+        function updateSummaryInfo() {
+            document.getElementById('summary-name').textContent = 
+                document.getElementById('worker-name').value || "未填写";
+            document.getElementById('summary-id').textContent = 
+                document.getElementById('worker-id').value || "未填写";
+            document.getElementById('summary-date').textContent = 
+                document.getElementById('training-date').value || "未填写";
+            
+            // 设置评定日期为今天
+            const today = new Date();
+            const formattedDate = 
+                `${today.getFullYear()}-${String(today.getMonth()+1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+            document.getElementById('summary-eval-date').textContent = formattedDate;
+        }
+    </script>
+</body>
+</html>
